@@ -190,7 +190,7 @@
         '<a class="go" href="#steals">上振れ・下振れランキング →</a></div>' +
         '<div class="card entry"><span class="eyebrow">Defense 2025-26</span><h3><a href="#defense">DF総合ランキング TOP5</a></h3>' +
         '<ol class="rank">' + dtop.map(function (d) { return li(d.player, d.id, d.team, BAL[d.i].toFixed(1)); }).join("") + "</ol>" +
-        '<a class="go" href="#defense">重みを変えて見る →</a></div></div>' +
+        '<a class="go" href="#defense">重みを変えて見る →</a></div></div>' + adSlot("home") +
 
         '<div class="grid two section">' +
         '<div class="card"><span class="eyebrow">Draft ' + latest + '</span><h3>' + latest + '年 1巡目上位</h3><ol class="rank">' +
@@ -256,7 +256,7 @@
         '<div class="card"><h3>年全体の当たり度</h3><p class="small muted">全指名の「期待値との差」の平均。プラスほど豊作の年です。</p>' +
         '<div class="kv"><span class="k">平均</span>' + dv(avgDf) + "</div>" +
         '<div class="kv"><span class="k">21年中の順位</span><b class="num">' + yearRank(year) + "位</b></div></div>" +
-        "</div>" +
+        "</div>" + adSlot("draft") +
         '<div class="controls"><span class="seg" role="group" aria-label="巡目">' +
         [["all", "全員"], ["1", "1巡目"], ["2", "2巡目"]].map(function (o) {
           return '<button type="button" data-round="' + o[0] + '" aria-pressed="' + (rf === o[0]) + '">' + o[1] + "</button>";
@@ -344,7 +344,7 @@
         '<div class="card section"><h2>指名順位別の平均得点（0〜6点）</h2>' +
         '<div class="legend"><span><i class="ln"></i>近似曲線（期待値）</span><span><i class="dt"></i>指名順位ごとの平均値</span></div>' +
         '<div class="chart" id="curve-chart"></div>' +
-        '<p class="small muted">平均値と近似曲線は元シートの値です。ツールチップの「現データの平均」は、ここに載っている ' + YEARS[0] + "〜" + YEARS[YEARS.length - 1] + " 年の評価から計算し直した値です。</p></div>" +
+        '<p class="small muted">平均値と近似曲線は元シートの値です。ツールチップの「現データの平均」は、ここに載っている ' + YEARS[0] + "〜" + YEARS[YEARS.length - 1] + " 年の評価から計算し直した値です。</p></div>" + adSlot("curve") +
         '<div class="section"><h2>指名順位帯ごとの評価の分布</h2><p class="small muted">' + YEARS[0] + "〜" + (RECENT_FROM - 1) + "年の指名（評価途中の" + RECENT_FROM + "年以降は除外）。色が濃いほど割合が高い。</p>" + heat + "</div>",
       after: function () { drawCurve(picks); }
     };
@@ -540,6 +540,130 @@
 
   function notFound() { return { title: "ページが見つかりません", nav: "", html: '<h1>ページが見つかりません</h1><p><a href="#">トップへ戻る</a></p>' }; }
 
+  // ---------- ギア（楽天アフィリエイト）・ストア（無在庫販売）・広告 ----------
+  var SHOP = RAW.shop || {};
+  var ADS = SHOP.ads || {};
+  var ICONS = {
+    ball: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="var(--orange)"/>' +
+      '<path d="M10 32h44M32 10v44M17 16c9 8 9 24 0 32M47 16c-9 8-9 24 0 32" fill="none" stroke="var(--surface)" stroke-width="2.4"/></svg>',
+    shoe: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 41c0-7 2-15 6-19l8 4c4 2 9 1 11-2l4 6c6 6 14 6 20 8 2 1 2 7 0 9H9c-1 0-2-2-2-6z" fill="var(--ink)"/>' +
+      '<path d="M8 46h48" stroke="var(--orange)" stroke-width="4" stroke-linecap="round"/><path d="M24 28l3 5M29 26l3 5" stroke="var(--surface)" stroke-width="2"/></svg>',
+    bag: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="22" width="40" height="30" rx="6" fill="var(--ink)"/>' +
+      '<path d="M24 22v-4a8 8 0 0 1 16 0v4" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M12 34h40" stroke="var(--orange)" stroke-width="3"/></svg>'
+  };
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : ""; }
+  function media(image, icon) {
+    image = safeUrl(image);
+    return '<div class="media">' + (image ? '<img src="' + esc(image) + '" alt="" loading="lazy">' : (ICONS[icon] || ICONS.bag)) + "</div>";
+  }
+  function yen(n) { return typeof n === "number" ? "¥" + n.toLocaleString("ja-JP") + "<small>（税込）</small>" : esc(n || ""); }
+  var SAMPLE = '<span class="sample">サンプル</span>';
+
+  // 広告枠。AdSense の ID が入っていれば広告、preview 中は位置だけ点線で示す
+  function adSlot(name) {
+    var id = (ADS.slots || {})[name];
+    if (ADS.provider === "adsense" && ADS.client && id) {
+      return '<div class="ad"><span class="ad-label">広告</span><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(ADS.client) +
+        '" data-ad-slot="' + esc(id) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
+    }
+    return ADS.preview ? '<div class="ad ad-preview" aria-hidden="true"><span class="ad-label">広告</span>広告枠（' + esc(name) + "）</div>" : "";
+  }
+  function pushAds() {
+    view.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])").forEach(function () {
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (err) { /* 広告ブロッカー等。表示は続ける */ }
+    });
+  }
+
+  function pageGear(cat) {
+    var G = SHOP.gear;
+    if (!G) return notFound();
+    cat = cat || "all";
+    var items = G.items.filter(function (it) { return cat === "all" || it.cat === cat; });
+    var cards = items.map(function (it) {
+      var c = (G.categories || []).filter(function (x) { return x.id === it.cat; })[0] || {};
+      var specs = Object.keys(it.specs || {}).map(function (k) { return "<div><dt>" + esc(k) + "</dt><dd>" + esc(it.specs[k]) + "</dd></div>"; }).join("");
+      var url = safeUrl(it.url);
+      var btn = url
+        ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="sponsored noopener">楽天で見る</a>'
+        : '<span class="btn off" title="shop.json の url に楽天アフィリエイトのリンクを入れると有効になります">リンク準備中</span>';
+      return '<article class="card product">' + media(it.image, c.icon) +
+        '<div class="pbody"><div class="pmeta">' + (it.sample ? SAMPLE : "") + '<span class="muted small">' + esc(c.label || "") + " · " + esc(it.brand || "") + "</span></div>" +
+        "<h3>" + esc(it.name) + "</h3>" + (it.catch ? '<p class="catch">' + esc(it.catch) + "</p>" : "") +
+        (it.points && it.points.length ? '<ul class="points">' + it.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : "") +
+        (specs ? '<dl class="specs">' + specs + "</dl>" : "") +
+        '<div class="buy"><span class="price">' + yen(it.price) + "</span>" + btn + "</div></div></article>";
+    }).join("");
+    var chips = [{ id: "all", label: "すべて" }].concat(G.categories || []).map(function (c) {
+      return '<a class="chip' + (c.id === cat ? " on" : "") + '" href="#gear' + (c.id === "all" ? "" : "~" + c.id) + '">' + esc(c.label) + "</a>";
+    }).join("");
+    return {
+      title: G.title || "ギア", nav: "gear",
+      html:
+        '<p class="pr"><span class="pr-tag">PR</span>' + esc(G.disclosure || "") + "</p>" +
+        '<div class="eyebrow">Gear</div><h1>' + esc(G.title || "ギア") + "</h1>" +
+        '<p class="lead">' + esc(G.lead || "") + "</p>" +
+        '<div class="chips" style="margin:14px 0">' + chips + "</div>" +
+        '<div class="products">' + cards + "</div>" + adSlot("gear")
+    };
+  }
+
+  function storeItem(id) { return ((SHOP.store || {}).items || []).filter(function (x) { return x.id === id; })[0]; }
+  function pageStore() {
+    var S = SHOP.store;
+    if (!S) return notFound();
+    var cards = S.items.map(function (it) {
+      return '<a class="card product link" href="#item~' + esc(it.id) + '">' + media(it.image, it.icon) +
+        '<div class="pbody"><div class="pmeta">' + (it.sample ? SAMPLE : "") + "</div><h3>" + esc(it.name) + "</h3>" +
+        '<div class="buy"><span class="price">' + yen(it.price) + '</span><span class="muted small">' + esc(it.ship) + "</span></div></div></a>";
+    }).join("");
+    return {
+      title: S.title || "ストア", nav: "store",
+      html:
+        '<div class="eyebrow">Store</div><h1>' + esc(S.title || "ストア") + "</h1>" +
+        '<p class="lead">' + esc(S.lead || "") + "</p>" +
+        '<div class="note">' + esc(S.orderNote || "") + "</div>" +
+        '<div class="products section">' + cards + "</div>" + adSlot("store") +
+        '<p class="small muted section"><a href="#legal">特定商取引法に基づく表記・返品について</a></p>'
+    };
+  }
+  function pageItem(id) {
+    var S = SHOP.store || {}, it = storeItem(id);
+    if (!it) return notFound();
+    var buyUrl = safeUrl(it.buy);
+    var buy = buyUrl
+      ? '<a class="btn big" href="' + esc(buyUrl) + '" target="_blank" rel="noopener">' + esc(S.checkoutLabel || "購入手続きへ") + "</a>"
+      : '<span class="btn big off" title="shop.json の buy に決済ページの URL を入れると有効になります">販売準備中</span>';
+    var opts = it.options && it.options.length
+      ? '<label class="opt">種類 <select>' + it.options.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select></label>" : "";
+    return {
+      title: it.name, nav: "store",
+      html:
+        '<div class="small muted"><a href="#store">' + esc(S.title || "ストア") + "</a> › " + esc(it.name) + "</div>" +
+        '<div class="item section">' + media(it.image, it.icon) +
+        '<div class="ibody">' + (it.sample ? SAMPLE : "") + "<h1>" + esc(it.name) + "</h1>" +
+        '<p class="price big">' + yen(it.price) + "</p>" +
+        '<div class="ship"><b>発送の目安</b>' + esc(it.ship) + "</div>" +
+        "<p>" + esc(it.desc) + "</p>" + opts + buy +
+        '<ul class="fine small muted"><li>' + esc(S.orderNote || "") + "</li>" +
+        '<li>仕入れ先の在庫切れでご用意できない場合は、ご連絡のうえ全額返金します。</li>' +
+        '<li><a href="#legal">特定商取引法に基づく表記・返品について</a></li></ul></div></div>'
+    };
+  }
+  function pageLegal() {
+    var L = SHOP.legal || {};
+    var rows = Object.keys(L).map(function (k) {
+      var v = String(L[k]);
+      return "<tr><th>" + esc(k) + "</th><td>" + esc(v).replace(/【要記入】/g, '<mark class="todo">【要記入】</mark>') + "</td></tr>";
+    }).join("");
+    return {
+      title: "特定商取引法に基づく表記", nav: "",
+      html:
+        '<div class="eyebrow">Legal</div><h1>特定商取引法に基づく表記</h1>' +
+        '<div class="tscroll"><table class="legal">' + rows + "</table></div>" +
+        '<div class="card section"><h3>広告について</h3><p class="small">当サイトは楽天アフィリエイトなどのアフィリエイトプログラムと、Google AdSense などの広告配信を利用する場合があります。広告やアフィリエイトリンクには「PR」「広告」と表示しています。</p></div>'
+    };
+  }
+
   // ---------- ルーティング ----------
   function route() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
@@ -552,6 +676,10 @@
       case "teams": return pageTeams();
       case "defense": return pageDefense();
       case "p": return pagePlayer(a.slice(1).join("~"));
+      case "gear": return pageGear(a[1]);
+      case "store": return pageStore();
+      case "item": return pageItem(a[1]);
+      case "legal": return pageLegal();
       default: return notFound();
     }
   }
@@ -563,6 +691,7 @@
     document.title = page.title === "オタバス NBA データ室" ? page.title : page.title + " | オタバス";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-nav") === page.nav); });
     if (page.after) page.after();
+    pushAds();
     if (keepScroll) window.scrollTo(0, y);
     else if (lastHash !== location.hash) window.scrollTo(0, 0);
     lastHash = location.hash;
@@ -650,7 +779,8 @@
   results.addEventListener("click", function (e) { if (e.target.closest("a[href]")) { results.hidden = true; q.value = ""; } });
 
   document.getElementById("foot").innerHTML =
-    "オタバス NBA データ室 · ドラフト評価はオタバス独自の採点（" + YEARS[0] + "〜" + YEARS[YEARS.length - 1] + "年）／DF指標は Basketball-Reference・NBA.com の 2025-26 データより · 更新 " + esc(RAW.built);
+    "オタバス NBA データ室 · ドラフト評価はオタバス独自の採点（" + YEARS[0] + "〜" + YEARS[YEARS.length - 1] + "年）／DF指標は Basketball-Reference・NBA.com の 2025-26 データより · 更新 " + esc(RAW.built) +
+    ' · <a href="#legal">特定商取引法に基づく表記・広告について</a>';
 
   window.addEventListener("hashchange", function () { render(false); });
   render(false);

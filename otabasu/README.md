@@ -41,3 +41,18 @@ python -m unittest discover -s tests       # テスト
 
 `pages/` の中身を zip にして、Cloudflare の otabasu プロジェクトの「Create deployment」からアップロードすると、
 `https://otabasu.pages.dev` が同じ URL のまま更新されます。
+
+## ギア・ストア・広告（仮の型）
+
+| URL | 内容 |
+| --- | --- |
+| `#gear` / `#gear~shoes` | 楽天アフィリエイトの商品紹介（バッシュ・ボール）。冒頭に「PR」表記（ステマ規制対応） |
+| `#store` / `#item~socks` | 無在庫販売のストア。商品ごとに発送目安を表示し、購入は外部の決済ページへ |
+| `#legal` | 特定商取引法に基づく表記・広告についての説明 |
+
+設定は `data/shop.json`（無ければ `web/shop.sample.json`。中身はすべて「サンプル」表示の仮データ）。
+
+- **ギア**: `gear.items[].url` に楽天アフィリエイトの商品リンク（`https://hb.afl.rakuten.co.jp/…`）を入れると「楽天で見る」ボタンが有効になる。`image` に画像 URL を入れると写真を表示（claude.ai の Artifact 版では外部画像は表示されない）。リンクには `rel="sponsored"` が付く。
+- **ストア**: `store.items[].buy` に BASE・STORES・Shopify などの商品ページ（決済ページ）の URL を入れると「購入手続きへ」が有効になる。このサイト自体は決済を扱わない。
+- **特商法表記**: `legal` の【要記入】をすべて埋めてから販売を始めること。
+- **広告**: `ads.provider` を `"adsense"`、`ads.client` に `ca-pub-…`、`ads.slots` に広告ユニット ID を入れると、各ページの広告枠に Google AdSense が表示される（Cloudflare 版のみ）。`ads.preview: true` の間は広告枠の位置を点線で表示する。広告枠はトップ・ドラフト年・期待値グラフ・ギア・ストアにある。

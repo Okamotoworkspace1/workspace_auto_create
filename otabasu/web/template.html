@@ -28,6 +28,7 @@
   --neg: #2f6bd0;           /* 期待値との差: 下振れ */
   --hover: #fff4ec;
   --plate: #ffffff;
+  --btn: #b8460c; --btn-ink: #ffffff;   /* 白文字でも読めるオレンジ */
   /* 評価バッジ（SSS→D の順に濃→淡） */
   --g6: #7c2805; --g6-ink: #ffffff;
   --g5: #b9420c; --g5-ink: #ffffff;
@@ -51,7 +52,7 @@
     --link: #8db1ff;
     --series-a: #dc6a2c; --series-b: #5b8ef0;
     --pos: #f08a4c; --neg: #6f9cf2;
-    --hover: #2a2420; --plate: #ffffff;
+    --hover: #2a2420; --plate: #ffffff; --btn: #f08a4c; --btn-ink: #1a1e28;
     --g6: #ffb27c; --g6-ink: #1a1e28;
     --g5: #f08a4c; --g5-ink: #1a1e28;
     --g4: #c95a1f; --g4-ink: #ffffff;
@@ -72,7 +73,7 @@
   --link: #8db1ff;
   --series-a: #dc6a2c; --series-b: #5b8ef0;
   --pos: #f08a4c; --neg: #6f9cf2;
-  --hover: #2a2420; --plate: #ffffff;
+  --hover: #2a2420; --plate: #ffffff; --btn: #f08a4c; --btn-ink: #1a1e28;
   --g6: #ffb27c; --g6-ink: #1a1e28;
   --g5: #f08a4c; --g5-ink: #1a1e28;
   --g4: #c95a1f; --g4-ink: #ffffff;
@@ -274,6 +275,48 @@ dl.facts div { min-width: 0; }
 dl.facts dt { color: var(--muted); font-size: .78rem; }
 dl.facts dd { margin: 0; font: 600 1.05rem var(--f-num); font-variant-numeric: tabular-nums; }
 
+/* ---------- ギア・ストア・広告 ---------- */
+.pr { display: flex; gap: 10px; align-items: flex-start; font-size: .82rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
+.pr-tag { flex: none; font: 700 .72rem/1.7 var(--f-num); letter-spacing: .08em; padding: 0 7px; border-radius: 5px; background: var(--ink); color: var(--surface); }
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.product { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: var(--ink); }
+a.product:hover { text-decoration: none; border-color: var(--orange); }
+.media { aspect-ratio: 4 / 3; max-width: 100%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
+.media svg { width: 42%; height: auto; }
+.media img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.pbody { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+.pbody h3 { margin: 0; font-size: 1rem; }
+.pmeta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 1.4em; }
+.sample { font: 700 .7rem/1.6 var(--f-num); letter-spacing: .06em; padding: 0 6px; border-radius: 5px; border: 1px dashed var(--orange-ink); color: var(--orange-ink); }
+.catch { margin: 0; font-weight: 500; }
+.points { margin: 0; padding-left: 1.2em; font-size: .86rem; color: var(--muted); }
+dl.specs { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 0; font-size: .82rem; }
+dl.specs div { display: contents; }
+dl.specs dt { color: var(--faint); }
+dl.specs dd { margin: 0; }
+.buy { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.price { font: 700 1.1rem var(--f-num); font-variant-numeric: tabular-nums; }
+.price small { font: 400 .75rem var(--f-body); color: var(--muted); }
+.price.big { font-size: 1.6rem; margin: 6px 0; }
+.btn { display: inline-block; background: var(--btn); color: var(--btn-ink); font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 0; }
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+.btn.big { padding: 12px 22px; font-size: 1.02rem; margin-top: 10px; }
+.btn.off { background: var(--surface-2); color: var(--faint); cursor: not-allowed; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.item .media { border-radius: 14px; border: 1px solid var(--line); }
+.ibody h1 { margin-top: 6px; }
+.ship { background: var(--orange-soft); border-radius: 10px; padding: 10px 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+.opt { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; }
+.fine { padding-left: 1.2em; margin-top: 16px; }
+@media (max-width: 720px) { .item { grid-template-columns: 1fr; } }
+table.legal { border-collapse: collapse; width: 100%; font-size: .9rem; }
+table.legal th, table.legal td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+table.legal th { width: 14em; background: var(--surface-2); font-weight: 500; }
+mark.todo { background: var(--orange-soft); color: var(--orange-ink); font-weight: 700; padding: 0 2px; }
+.ad { position: relative; margin: 24px 0; min-height: 90px; }
+.ad-label { position: absolute; top: -9px; left: 10px; font: 600 .68rem/1.4 var(--f-num); letter-spacing: .1em; padding: 0 6px; background: var(--bg); color: var(--faint); }
+.ad-preview { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--faint); font-size: .85rem; }
+
 @media (prefers-reduced-motion: no-preference) {
   .chip, .nav a, .seg button { transition: background-color .15s, color .15s, border-color .15s; }
 }
@@ -291,6 +334,8 @@ dl.facts dd { margin: 0; font: 600 1.05rem var(--f-num); font-variant-numeric: t
       <a href="#curve" data-nav="curve">指名順位と期待値</a>
       <a href="#teams" data-nav="teams">チーム別</a>
       <a href="#defense" data-nav="defense">DFランキング</a>
+      <a href="#gear" data-nav="gear">ギア</a>
+      <a href="#store" data-nav="store">ストア</a>
     </nav>
     <div class="search">
       <input id="q" type="search" placeholder="選手名で検索" autocomplete="off" aria-label="選手名で検索">

@@ -97,5 +97,30 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("<html", html)
 
 
+class ShopTest(unittest.TestCase):
+    setUp = BuildTest.setUp
+
+    def write_shop(self, ads):
+        shop = json.loads((ROOT / "web" / "shop.sample.json").read_text(encoding="utf-8"))
+        shop["ads"] = ads
+        (self.data / "shop.json").write_text(json.dumps(shop, ensure_ascii=False), encoding="utf-8")
+
+    def test_sample_used_when_no_shop_json(self):
+        shop = build.load_shop(self.data)
+        self.assertTrue(all(it.get("sample") for it in shop["gear"]["items"]))  # 仮データは必ずサンプル表示
+
+    def test_adsense_needs_valid_client(self):
+        self.write_shop({"provider": "adsense", "client": 'ca-pub-1"><script>', "slots": {}})
+        with self.assertRaises(SystemExit):
+            build.load_shop(self.data)
+
+    def test_adsense_script_only_in_pages(self):
+        self.write_shop({"provider": "adsense", "client": "ca-pub-1234567890123456", "slots": {"home": "111"}})
+        full = build.render(self.data, full_document=True)
+        self.assertIn("adsbygoogle.js?client=ca-pub-1234567890123456", full)
+        self.assertLess(full.index("adsbygoogle.js"), full.index("</head>"))
+        single = build.render(self.data, full_document=False)
+        self.assertNotIn("adsbygoogle.js", single)  # Artifact では外部スクリプトが使えない
+
 if __name__ == "__main__":
     unittest.main()

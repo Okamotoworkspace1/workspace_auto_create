@@ -10,6 +10,7 @@
     logo_mark.webp         ヘッダー用のロゴ（ボール部分）
     logo_full.webp         トップページ用のロゴ（文字入り）
     favicon.png            ブラウザのタブ用アイコン
+    shop.json              ギア・ストア・広告の設定（無ければ web/shop.sample.json を使う）
 """
 
 from __future__ import annotations
@@ -128,6 +129,17 @@ def build_data(data_dir: Path) -> dict:
     }
 
 
+def load_shop(data_dir: Path) -> dict:
+    path = data_dir / "shop.json"
+    if not path.exists():
+        path = HERE / "web" / "shop.sample.json"
+    shop = json.loads(path.read_text(encoding="utf-8"))
+    ads = shop.setdefault("ads", {})
+    if ads.get("provider") == "adsense" and not re.fullmatch(r"ca-pub-\d{10,20}", str(ads.get("client", ""))):
+        raise SystemExit(f"{path.name}: ads.client には AdSense のパブリッシャー ID（ca-pub-…）を入れてください")
+    return shop
+
+
 def data_uri(path: Path) -> str:
     mime = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg"}[path.suffix.lower()]
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
@@ -135,6 +147,7 @@ def data_uri(path: Path) -> str:
 
 def render(data_dir: Path, full_document: bool) -> str:
     data = build_data(data_dir)
+    data["shop"] = load_shop(data_dir)
     # </script> を含む文字列でスクリプトが途切れないようにする
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = (HERE / "web" / "template.html").read_text(encoding="utf-8")
@@ -147,6 +160,11 @@ def render(data_dir: Path, full_document: bool) -> str:
     # 普通の Web サーバー用: 完全な HTML 文書にする
     head, sep, body = page.partition("<header")
     head = head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
+    ads = data["shop"]["ads"]
+    if ads.get("provider") == "adsense":
+        # Artifact では外部スクリプトが使えないため、Web サーバー版にだけ入れる
+        head += ('<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/'
+                 f'adsbygoogle.js?client={ads["client"]}"></script>\n')
     return (
         '<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
